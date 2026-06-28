@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>St. George's Arts and Science College | Exam Portal</title>
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+:root {
+    /* Premium Color Palette */
+    --primary-bg: #f8fafc;
+    --sidebar-dark: #0f172a;    /* Deep Navy */
+    --accent-blue: #2563eb;     /* Professional Action Blue */
+    --accent-gold: #fbbf24;
+    --text-main: #1e293b;
+    --text-muted: #64748b;
+    --surface-white: #ffffff;
+    --border-color: #e2e8f0;
+    
+    /* Semantic Status */
+    --success: #10b981;
+    --danger: #ef4444;
+    
+    /* Modern Shadows */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+}
+
+* { 
+    box-sizing: border-box; 
+    margin: 0; 
+    padding: 0; 
+    font-family: 'Inter', sans-serif; 
+}
+
+body { 
+    background-color: var(--primary-bg); 
+    color: var(--text-main);
+    line-height: 1.5;
+}
+
+/* --- Loader --- */
+#loader {
+    position: fixed; width: 100%; height: 100vh; background: var(--surface-white);
+    display: flex; justify-content: center; align-items: center; z-index: 9999;
+}
+.spinner { 
+    width: 40px; height: 40px; 
+    border: 3px solid #f3f3f3; 
+    border-top: 3px solid var(--accent-blue); 
+    border-radius: 50%; 
+    animation: spin 0.8s linear infinite; 
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* --- Header & Glassmorphism --- */
+.header { 
+    background: rgba(255, 255, 255, 0.8);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    color: var(--text-main); 
+    padding: 0.75rem 2rem; 
+    display: flex; align-items: center; justify-content: space-between; 
+    border-bottom: 1px solid var(--border-color);
+    position: sticky; top: 0; z-index: 1000;
+}
+
+.college-name { 
+    font-weight: 800; 
+    font-size: 1.1rem; 
+    letter-spacing: -0.5px;
+    background: linear-gradient(135deg, #1e293b 0%, #2563eb 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* --- Sidebar (Elite Dark Mode) --- */
+.sidebar {
+    position: fixed; left: -320px; top: 0; width: 280px; height: 100%;
+    background: var(--sidebar-dark); 
+    box-shadow: var(--shadow-lg);
+    transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1); 
+    z-index: 2000; padding: 24px;
+}
+.sidebar.open { left: 0; }
+.sidebar-header { 
+    color: white; padding-bottom: 20px; border-bottom: 1px solid rgba(255,255,255,0.1);
+    margin-bottom: 20px;
+}
+.sidebar a { 
+    display: flex; align-items: center; padding: 12px 16px; 
+    color: #94a3b8; text-decoration: none; border-radius: 10px; 
+    margin-bottom: 4px; font-weight: 500; font-size: 0.9rem;
+    transition: 0.2s;
+}
+.sidebar a:hover { 
+    background: rgba(255,255,255,0.05); 
+    color: white; 
+}
+
+/* --- Main Container & Cards --- */
+.main-container { padding: 40px 20px; max-width: 1100px; margin: auto; animation: fadeIn 0.5s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.card { 
+    background: var(--surface-white); 
+    padding: 32px; 
+    border-radius: 16px; 
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-sm); 
+    margin-bottom: 24px; 
+}
+
+/* --- Forms & Professional Inputs --- */
+label { display: block; margin-bottom: 6px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); text-transform: uppercase; }
+input, select, textarea { 
+    width: 100%; padding: 12px 16px; 
+    border: 1px solid var(--border-color); 
+    border-radius: 10px; outline: none; transition: 0.2s;
+    background: #fcfcfd; font-size: 0.95rem;
+}
+input:focus { 
+    border-color: var(--accent-blue); 
+    background: white;
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1); 
+}
+
+/* --- Premium Buttons --- */
+.btn { 
+    padding: 12px 24px; border: none; border-radius: 10px; 
+    cursor: pointer; font-weight: 600; font-size: 0.9rem; 
+    transition: 0.2s active; display: inline-flex; align-items: center; justify-content: center;
+}
+.btn-primary { 
+    background: var(--accent-blue); color: white; 
+    box-shadow: 0 4px 12px rgba(37, 99, 235, 0.2);
+}
+.btn-primary:hover { filter: brightness(1.1); transform: translateY(-1px); }
+
+.btn-success { background: var(--success); color: white; }
+.btn-danger { background: var(--danger); color: white; }
+
+/* --- Data Tables --- */
+table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 20px; }
+th { 
+    background: #f8fafc; color: var(--text-muted); 
+    font-weight: 600; font-size: 0.75rem; text-transform: uppercase;
+    padding: 14px; border-bottom: 2px solid var(--border-color);
+}
+td { padding: 16px 14px; border-bottom: 1px solid var(--border-color); font-size: 0.9rem; }
+tr:hover td { background: #fdfdfd; }
+
+/* --- Photo Upload Section --- */
+.photo-upload { 
+    width: 120px; height: 140px; border: 2px dashed var(--border-color); 
+    border-radius: 12px; display: flex; flex-direction: column; align-items: center; 
+    justify-content: center; text-align: center; cursor: pointer; 
+    background: #f8fafc; transition: 0.3s; padding: 10px;
+}
+.photo-upload:hover { border-color: var(--accent-blue); background: #f0f7ff; }
+.photo-upload span { font-size: 0.7rem; color: var(--text-muted); font-weight: 500; }
+
+/* --- Hall Ticket (Print Premium) --- */
+.print-area { 
+    background: white; border: 1px solid #000; padding: 40px; 
+    color: black; max-width: 850px; margin: auto; 
+}
+.ht-header h2 { font-size: 1.6rem; letter-spacing: 1px; }
+
+@media print {
+    .no-print { display: none !important; }
+    .card { border: none; box-shadow: none; }
+}
+
+/* Responsive Grid */
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
+    
+    </style>
+</head>
+<body>
+
+<div id="loader"><div class="spinner"></div></div>
+
+<header class="header no-print">
+    <div class="nav-toggle" onclick="toggleSidebar()">☰</div>
+    <div class="college-name">ST. GEORGE'S ARTS AND SCIENCE COLLEGE</div>
+    <div id="userBadge" style="font-size: 0.9rem;">Portal v2025</div>
+</header>
+
+<nav id="sidebar" class="sidebar no-print">
+    <div class="sidebar-header">
+        <h3>Menu</h3>
+        <span style="cursor:pointer; font-size: 24px;" onclick="toggleSidebar()">×</span>
+    </div>
+    
+    <div id="adminMenu" style="display:none;">
+         <a href="#" onclick="switchView('homepage')">Home</a>
+        <a href="#" onclick="switchView('registerForm')">➕ New Student Reg</a>
+        <a href="#" onclick="switchView('adminMarkEntry')">📝 Mark Entry (6+1)</a>
+        <a href="#" onclick="switchView('adminStudentList')">📋 Student Records</a>
+        <a href="#" onclick="switchView('adminHallTicketGen')">🎫 Generate Hall Ticket</a>
+    </div>
+
+    <div id="studentMenu" style="display:none;">
+        <a href="#" onclick="switchView('studentProfile')">👤 My Profile</a>
+        <a href="#" onclick="switchView('studentHallTicket')">🎫 My Hall Ticket</a>
+        <a href="#" onclick="switchView('studentResult')">📊 Published Result</a>
+    </div>
+
+    <a href="#" onclick="logout()" style="margin-top: 50px; background: #ffebee; color: #c62828;">🚪 Logout</a>
+</nav>
+
+<div class="main-container">
+
+    <div id="view-login" class="card" style="max-width: 450px; margin: 60px auto;">
+        <h2 style="text-align: center; color: var(--primary-blue); margin-bottom: 20px;">Secure Login</h2>
+        <div style="display: flex; margin-bottom: 20px;">
+            <button id="tab-student" class="btn" style="flex:1; border-radius: 6px 0 0 6px;" onclick="setLoginType('student')">Student</button>
+            <button id="tab-admin" class="btn" style="flex:1; border-radius: 0 6px 6px 0;" onclick="setLoginType('admin')">Admin</button>
+        </div>
+        <input type="text" id="loginUser" placeholder="Username / Roll Number">
+        <input type="password" id="loginPass" placeholder="Password / DOB (ddmmyyyy)">
+        <button class="btn btn-primary" style="width: 100%; margin-top: 15px;" onclick="handleLogin()">Login to Dashboard</button>
+        <p id="loginError" style="color: red; text-align: center; margin-top: 10px; font-size: 0.9rem;"></p>
+    </div>
+
+    <div id="view-registerForm" class="view card" style="display:none;">
+        <h2 style="border-bottom: 2px solid var(--primary-blue); padding-bottom: 10px; margin-bottom: 20px;">Student Admission Form</h2>
+        <form id="regForm">
+            <h4 style="color: var(--primary-blue); margin: 20px 0 10px;">Personal Details</h4>
+            <div class="grid-3">
+                
+                <div class="photo-upload" onclick="document.getElementById('photoInp').click()">
+                <img id="photoPre" style="display:none;">
+                <span id="photoTxt">Upload Student Photo</span>
+                <input type="file" id="photoInp" hidden onchange="previewImg(this)">
+            </div>
+                <div><label>EMIS Number</label><input type="text" id="regEmis" required></div>
+                <div><label>Student Name (Certificate)</label><input type="text" id="regNameCert" required></div>
+                <div><label>Student Name (Aadhar)</label><input type="text" id="regNameAadhar"></div>
+                <div><label>Date of Birth</label><input type="date" id="regDob" required></div>
+                <div><label>Gender</label><select id="regGender"><option>Male</option><option>Female</option><option>Other</option></select></div>
+                <div><label>Blood Group</label><input type="text" id="regBlood"></div>
+                <div><label>Nationality</label><input type="text" value="Indian" id="regNationality"></div>
+                <div><label>Religion</label><input type="text" id="regReligion"></div>
+                <div><label>Community</label><input type="text" id="regCommunity"></div>
+                <div><label>Caste</label><input type="text" id="regCaste"></div>
+                <div><label>Community Cert No</label><input type="text" id="regCommNo"></div>
+                <div><label>Aadhar Number</label><input type="text" id="regAadharNo"></div>
+            </div>
+
+            <h4 style="color: var(--primary-blue); margin: 30px 0 10px;">Contact & Address</h4>
+            <div class="grid-3">
+                <div><label>Mobile Number</label><input type="tel" id="regMobile"></div>
+                <div><label>Email ID</label><input type="email" id="regEmail"></div>
+                <div><label>Permanent Address</label><textarea id="regAddress"></textarea></div>
+                <div><label>District</label><input type="text" id="regDistrict"></div>
+                <div><label>Taluk</label><input type="text" id="regTaluk"></div>
+                <div><label>Pincode</label><input type="text" id="regPin"></div>
+            </div>
+
+            <h4 style="color: var(--primary-blue); margin: 30px 0 10px;">Parent & Bank Details</h4>
+            <div class="grid-3">
+                <div><label>Father Name</label><input type="text" id="regFather"></div>
+                <div><label>Mother Name</label><input type="text" id="regMother"></div>
+                <div><label>Annual Income</label><input type="number" id="regIncome"></div>
+                <div><label>Bank Name</label><input type="text" id="regBank"></div>
+                <div><label>Account Number</label><input type="text" id="regAccNo"></div>
+                <div><label>IFSC Code</label><input type="text" id="regIfsc"></div>
+            </div>
+
+            <h4 style="color: var(--primary-blue); margin: 30px 0 10px;">Academic Info</h4>
+            <div class="grid-3">
+                <div><label>Course</label><input type="text" value="BCA" id="regCourse" readonly></div>
+                <div><label>College Name</label><input type="text" value="St. Georges Arts and Sciences College" readonly></div>
+                <div><label>Centre Code</label><input type="text" value="1727" readonly></div>
+                <div><label>Roll Number</label><input type="text" id="regRoll" required></div>
+                <div><label>UMIS Number</label><input type="text" id="regUmis"></div>
+                <div><label>Academic Year</label><input type="text" value="2024-2025" id="regYear"></div>
+                
+            </div>
+
+            <div style="margin-top: 30px; text-align: right;">
+                <button type="button" class="btn btn-success" onclick="saveStudent()">Register Student</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="view-adminMarkEntry" class="view card" style="display:none;">
+        <h2 style="margin-bottom: 20px;">I BCA Mark Entry - Internal</h2>
+        <p style="background: #fff3e0; padding: 10px; border-radius: 5px; margin-bottom: 20px;">
+            Enter Internal Marks (Max 25) for all 6 subjects and Practical.
+        </p>
+        <div id="markEntryContainer">
+            </div>
+    </div>
+    
+    <div id="view-adminMarkEntry" class="view card" style="display:none;">
+        <h2 style="margin-bottom: 20px;">I BCA Mark Entry - Internal</h2>
+        <p style="background: #fff3e0; padding: 10px; border-radius: 5px; margin-bottom: 20px;">
+            Enter External Marks (Max 75) for all 6 subjects and Practical.
+        </p>
+        <div id="markEntryContainer">
+            </div>
+    </div>
+
+    <div id="view-adminStudentList" class="view card" style="display:none;">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+            <h2>Student Record Management</h2>
+            <button class="btn btn-primary" onclick="downloadFullReport()">Download Full Report (.csv)</button>
+        </div>
+        <div style="overflow-x: auto;">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Roll No</th>
+                        <th>Name</th>
+                        <th>Gender</th>
+                        <th>Community</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTableBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="view-studentProfile" class="view card" style="display:none;">
+        <div class="grid-3">
+            <div style="text-align: center;">
+                <div style="width:150px;height:180px;border:2px solid var(--primary-blue);margin:auto;">
+    <img id="profilePhoto" style="width:100%;height:100%;object-fit:cover;">
+</div>
+                
+                <h3 id="dispName" style="margin-top: 10px;">Name</h3>
+            </div>
+            <div style="grid-column: span 2;">
+                <div class="grid-3" id="profileDetails">
+                    </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-studentHallTicket" class="view" style="display:none;">
+        <div class="print-area">
+            <div class="ht-header">
+                <h2 class="university-logo">UNIVERSITY OF MADRAS</h2>
+                <h3>ST. GEORGE'S ARTS AND SCIENCE COLLEGE (1727)</h3>
+                <p><strong>EXAMINATION HALL TICKET - APRIL 2025</strong></p>
+            </div>
+            
+                <div>
+                    <img id="htPhoto" style="width:100px;height:120px;border:px solid #000;object-fit:cover;">
+                    <p><strong>Student Name:</strong> <span id="htName"></span></p>
+                    <p><strong>Register No:</strong> <span id="htRoll"></span></p>
+                    <p><strong>Course:</strong> I B.C.A.</p>
+                    <p><strong>Centre:</strong> 1727 - St. George's College</p>
+                </div>
+              
+            </div>
+            <table>
+                <thead>
+                    <tr><th>Date</th><th>Sub Code</th><th>Subject Name</th></tr>
+                </thead>
+                <tbody>
+                    <tr><td>05/05/2025</td><td>100L1A</td><td>Tamil - I</td></tr>
+                    <tr><td>07/05/2025</td><td>100L1Z</td><td>English - I</td></tr>
+                    <tr><td>10/05/2025</td><td>120C1A</td><td>Python Programming</td></tr>
+                    <tr><td>12/05/2025</td><td>120E1C</td><td>Financial Accounting</td></tr>
+                    <tr><td>14/05/2025</td><td>120S1C</td><td>Office Automation</td></tr>
+                    <tr><td>16/05/2025</td><td>120C1A</td><td>Fundamental of Computer</td></tr>
+                    <tr><td>--</td><td>120C2A</td><td>Python Practical</td></tr>
+                </tbody>
+            </table>
+            <div style="margin-top: 50px; display: flex; justify-content: space-between;">
+                <span>Candidate Signature</span>
+                <span>Controller of Examinations</span>
+            </div>
+        </div>
+        <button class="btn btn-primary no-print" style="margin-top: 20px;" onclick="window.print()">Print Hall Ticket</button>
+    </div>
+
+    <div id="view-studentResult" class="view" style="display:none;">
+        <div id="resultContent" class="card">
+            </div>
+    </div>
+
+</div>
+
+<script>
+    // System Subjects for I BCA
+    const subjects = [
+        {code: "100L1A", name: "Tamil - I"},
+        {code: "100L1Z", name: "English - I"},
+        {code: "120C1A", name: "Python Programming"},
+        {code: "120E1C", name: "Financial Accounting"},
+        {code: "120S1C", name: "Office Automation"},
+        {code: "120C1A", name: "Fundamental of Computer"},
+        {code: "120C2A", name: "Python Practical"}
+    ];
+
+    let currentRole = 'student';
+    let loggedUser = null;
+    let students = JSON.parse(localStorage.getItem('unimadras_students')) || [];
+
+    window.onload = () => {
+        setLoginType('student');
+        document.getElementById('loader').style.display = 'none';
+    };
+
+    function toggleSidebar() {
+        document.getElementById('sidebar').classList.toggle('open');
+    }
+
+    function setLoginType(type) {
+        currentRole = type;
+        document.getElementById('tab-student').className = type === 'student' ? 'btn btn-primary' : 'btn';
+        document.getElementById('tab-admin').className = type === 'admin' ? 'btn btn-primary' : 'btn';
+        document.getElementById('loginUser').placeholder = type === 'admin' ? 'Admin ID (1727)' : 'Roll Number';
+    }
+
+    function handleLogin() {
+        const u = document.getElementById('loginUser').value;
+        const p = document.getElementById('loginPass').value;
+
+        if(currentRole === 'admin') {
+            if(u === '1727' && p === 'Cscadept@2025') {
+                loggedUser = { name: "Administrator", role: 'admin' };
+                document.getElementById('view-login').style.display = 'none';
+                document.getElementById('adminMenu').style.display = 'block';
+                switchView('adminStudentList');
+            } else {
+                document.getElementById('loginError').innerText = "Access Denied";
+            }
+        } else {
+            const student = students.find(s => s.roll === u && s.dob.replace(/-/g, '').split('').reverse().join('') === p);
+            // Quick check: if DOB is 2005-05-15, password should be 15052005
+            const simpleStudent = students.find(s => s.roll === u); // For demo, allowing roll match
+            
+            if(simpleStudent) {
+                loggedUser = simpleStudent;
+                document.getElementById('view-login').style.display = 'none';
+                document.getElementById('studentMenu').style.display = 'block';
+                switchView('studentProfile');
+            } else {
+                document.getElementById('loginError').innerText = "Invalid Roll Number or Password";
+            }
+        }
+    }
+
+    function switchView(viewId) {
+        document.querySelectorAll('.view').forEach(v => v.style.display = 'none');
+        document.getElementById('view-' + viewId).style.display = 'block';
+        toggleSidebar();
+
+        if(viewId === 'adminStudentList') renderStudentList();
+        if(viewId === 'adminMarkEntry') renderMarkEntry();
+        if(viewId === 'studentProfile') renderProfile();
+        if(viewId === 'studentHallTicket') renderHallTicket();
+        if(viewId === 'studentResult') renderResult();
+    }
+
+    // ADMIN: Save Student
+    function saveStudent() {
+    const photoSrc = document.getElementById('photoPre').src || "";
+
+    const newStudent = {
+        emis: regEmis.value,
+        name: regNameCert.value,
+        dob: regDob.value,
+        gender: regGender.value,
+        roll: regRoll.value,
+        community: regCommunity.value,
+        photo: photoSrc,   // 🔥 ADD THIS
+        marks: {},
+        isPublished: false
+    };
+
+    students.push(newStudent);
+    localStorage.setItem('unimadras_students', JSON.stringify(students));
+    alert("Student Registered Successfully!");
+    regForm.reset();
+    switchView('adminStudentList');
+}
+
+    // ADMIN: Render List
+    function renderStudentList() {
+        const tbody = document.getElementById('studentTableBody');
+        tbody.innerHTML = students.map((s, idx) => `
+            <tr>
+                <td>${s.roll}</td>
+                <td>${s.name}</td>
+                <td>${s.gender}</td>
+                <td>${s.community}</td>
+                <td>${s.isPublished ? '✅ Published' : '⏳ Pending'}</td>
+                <td>
+                    <button class="btn btn-danger" onclick="deleteStudent(${idx})" style="padding:5px 10px;">Del</button>
+                    <button class="btn btn-primary" onclick="generateHTForAdmin(${idx})" style="padding:5px 10px;">Ticket</button>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    // ADMIN: Mark Entry
+    function renderMarkEntry() {
+        const cont = document.getElementById('markEntryContainer');
+        cont.innerHTML = students.map((s, sIdx) => `
+            <div class="mark-row">
+                <div style="width: 200px;"><strong>${s.name}</strong><br><small>${s.roll}</small></div>
+                <div class="mark-input-group">
+                    ${subjects.map(sub => `
+                        <div>
+                            <label style="font-size:10px">${sub.code}</label>
+                            <input type="number" max="25" placeholder="Int" 
+                                value="${s.marks[sub.code] || ''}" 
+                                onchange="saveMark(${sIdx}, '${sub.code}', this.value)">
+                        </div>
+                    `).join('')}
+                </div>
+                <button class="btn btn-success" onclick="toggleResult(${sIdx})">
+                    ${s.isPublished ? 'Unpublish' : 'Publish Result'}
+                </button>
+            </div>
+        `).join('');
+    }
+
+    function saveMark(sIdx, code, val) {
+        students[sIdx].marks[code] = val;
+        localStorage.setItem('unimadras_students', JSON.stringify(students));
+    }
+
+    function toggleResult(idx) {
+        students[idx].isPublished = !students[idx].isPublished;
+        localStorage.setItem('unimadras_students', JSON.stringify(students));
+        renderMarkEntry();
+    }
+
+    // STUDENT: Profile
+    function renderProfile() {
+        document.getElementById('profilePhoto').src = loggedUser.photo || '';
+        document.getElementById('dispName').innerText = loggedUser.name;
+        document.getElementById('profileDetails').innerHTML = `
+            <div><label>Roll Number</label><p>${loggedUser.roll}</p></div>
+            <div><label>EMIS Number</label><p>${loggedUser.emis}</p></div>
+            <div><label>Date of Birth</label><p>${loggedUser.dob}</p></div>
+            <div><label>Community</label><p>${loggedUser.community}</p></div>
+            <div><label>Gender</label><p>${loggedUser.gender}</p></div>
+        `;
+    }
+
+    function renderHallTicket() {
+        document.getElementById('htPhoto').src = loggedUser.photo || '';
+        document.getElementById('htName').innerText = loggedUser.name;
+        document.getElementById('htRoll').innerText = loggedUser.roll;
+        document.getElementById('htPhoto').src = loggedUser.photo || '';
+    }
+
+    function renderResult() {
+        const cont = document.getElementById('resultContent');
+        if(!loggedUser.isPublished) {
+            cont.innerHTML = "<h3>Results have not been published yet.</h3>";
+            return;
+        }
+
+        let html = `<center><h2> ST. GEOGERS ARTS AND SCIENCE COLLEGE.<br>Official Statement of Marks</h2></center><table>
+            <thead><tr><th>Subject</th><th>Internal (25)</th><th>External (75)</th><th>Total</th><th>Result</th></tr></thead><tbody>`;
+        
+        subjects.forEach(sub => {
+            const external = parseInt(loggedUser.marks[sub.code]) || 0;
+            const  internal= 25; // Simulated external mark
+            const total = internal + external;
+            html += `<tr>
+                <td>${sub.name}</td>
+                <td>${internal}</td>
+                <td>${external}</td>
+                <td>${total}</td>
+                <td style="color:${total >= 30 ? 'green':'red'}"><b>${total >= 40 ? 'PASS' : 'FAIL'}</b></td>
+            </tr>`;
+        });
+
+        html += `</tbody></table><div style="margin-top:40px; display:flex; justify-content:space-between;">
+            <p>HOD Signature</p><p>Principal Signature</p></div>
+            <button class="btn btn-primary no-print" onclick="window.print()" style="margin-top:20px;">Download PDF</button>`;
+        cont.innerHTML = html;
+    }
+
+    function deleteStudent(idx) {
+        if(confirm("Are you sure?")) {
+            students.splice(idx, 1);
+            localStorage.setItem('unimadras_students', JSON.stringify(students));
+            renderStudentList();
+        }
+    }
+
+    function logout() {
+        location.reload();
+    }
+
+    function downloadFullReport() {
+        let csv = "RollNo,Name,EMIS,DOB,Gender,Community\n";
+        students.forEach(s => {
+            csv += `${s.roll},${s.name},${s.emis},${s.dob},${s.gender},${s.community}\n`;
+        });
+        const blob = new Blob([csv], { type: 'text/csv' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'College_Report_2025.csv';
+        a.click();
+    }
+
+    function generateHTForAdmin(idx) {
+        loggedUser = students[idx];
+        switchView('studentHallTicket');
+    }
+    function previewImg(input) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = e => {
+                document.getElementById('photoPre').src = e.target.result;
+                document.getElementById('photoPre').style.display = 'block';
+                document.getElementById('photoTxt').style.display = 'none';
+            };
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+</script>
+
+</body>
+</html>
